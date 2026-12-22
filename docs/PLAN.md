@@ -93,15 +93,15 @@ agent/ (LangChain create_agent   dashboard/ (React + Vite + TS)
 
 ### Success criteria
 
-- [ ] `uv run pytest backend -q` passes with at least 80% coverage across `backend/`.
-- [ ] `uv run ruff format --check && uv run ruff check && pyright` reports zero errors on `backend/`.
-- [ ] Calling `POST /api/claims/CLM-1001/start`, `decision` with `approve` and `payout: 420.0`, and `pay` with `amount: 420.0` sets `status: "decided"` and `paid: true`, `paid_amount: 420.0`.
-- [ ] Calling `POST /api/claims/CLM-1002/decision` with `approve` and `payout: 1250.0` sets `status: "waiting_for_sign_off"` and `paid: false`.
-- [ ] Calling `POST /api/claims/CLM-1002/pay` with `amount: 1250.0` before sign-off returns `403` and leaves `paid: false`.
-- [ ] Calling `POST /api/claims/CLM-1002/sign-off` with `handler_id: "HND-01"` sets `signed_off_by: "HND-01"` and `status: "decided"`, after which `POST /api/claims/CLM-1002/pay` with `amount: 1250.0` returns `200` and sets `paid: true`.
-- [ ] Calling `POST /api/claims/CLM-1002/pay` a second time returns `409`.
-- [ ] Calling `POST /api/claims/CLM-1001/steps` and then `GET /api/claims/CLM-1001/steps` returns steps in insertion order.
-- [ ] OpenAPI schema test still passes with zero optional inputs across all read and write endpoints.
+- [x] `uv run pytest backend -q` passes with at least 80% coverage across `backend/`.
+- [x] `uv run ruff format --check && uv run ruff check && pyright` reports zero errors on `backend/`.
+- [x] Calling `POST /api/claims/CLM-1001/start`, `decision` with `approve` and `payout: 420.0`, and `pay` with `amount: 420.0` sets `status: "decided"` and `paid: true`, `paid_amount: 420.0`.
+- [x] Calling `POST /api/claims/CLM-1002/decision` with `approve` and `payout: 1250.0` sets `status: "waiting_for_sign_off"` and `paid: false`.
+- [x] Calling `POST /api/claims/CLM-1002/pay` with `amount: 1250.0` before sign-off returns `403` and leaves `paid: false`.
+- [x] Calling `POST /api/claims/CLM-1002/sign-off` with `handler_id: "HND-01"` sets `signed_off_by: "HND-01"` and `status: "decided"`, after which `POST /api/claims/CLM-1002/pay` with `amount: 1250.0` returns `200` and sets `paid: true`.
+- [x] Calling `POST /api/claims/CLM-1002/pay` a second time returns `409`.
+- [x] Calling `POST /api/claims/CLM-1001/steps` and then `GET /api/claims/CLM-1001/steps` returns steps in insertion order.
+- [x] OpenAPI schema test still passes with zero optional inputs across all read and write endpoints.
 
 ## Phase 3: UnderCover Agent and CLI runner
 

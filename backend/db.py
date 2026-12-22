@@ -3,6 +3,7 @@
 import json
 import os
 import sqlite3
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
@@ -16,6 +17,7 @@ from backend.schemas import (
     ClaimStep,
     ClaimSummary,
     Customer,
+    DecisionRequest,
     Handler,
     Plan,
     PlanResponse,
@@ -439,3 +441,153 @@ def list_handlers() -> list[Handler]:
         )
         for row in rows
     ]
+
+
+def _now_iso() -> str:
+    return datetime.now(UTC).isoformat(timespec="seconds")
+
+
+def get_handler(handler_id: str) -> Handler | None:
+    """Return one handler record, or None if not found."""
+    with connect() as conn:
+        row = conn.execute(
+            "SELECT * FROM handlers WHERE handler_id = ?", (handler_id,)
+        ).fetchone()
+    if row is None:
+        return None
+    return Handler(
+        handler_id=row["handler_id"],
+        name=row["name"],
+        role=row["role"],
+        email=row["email"],
+        can_approve_over_limit=bool(row["can_approve_over_limit"]),
+    )
+
+
+def add_claim_step(
+    claim_id: str, thread_id: str, step_type: str, name: str, detail: str
+) -> ClaimStep:
+    """Insert an activity step for a claim and return it."""
+    created_at = _now_iso()
+    with connect() as conn:
+        cursor = conn.execute(
+            """
+            INSERT INTO agent_steps (
+                claim_id, thread_id, step_type, name, detail, created_at
+            )
+            VALUES (?, ?, ?, ?, ?, ?)
+            """,
+            (claim_id, thread_id, step_type, name, detail, created_at),
+        )
+        step_id = cursor.lastrowid
+    return ClaimStep(
+        step_id=int(step_id or 0),
+        claim_id=claim_id,
+        thread_id=thread_id,
+        step_type=step_type,  # type: ignore[arg-type]
+        name=name,
+        detail=detail,
+        created_at=created_at,
+    )
+
+
+def start_claim(claim_id: str, thread_id: str) -> ClaimDetail:
+    """Mark a claim in progress and record its start step."""
+    now = _now_iso()
+    with connect() as conn:
+        conn.execute(
+            """
+            UPDATE claims SET status = 'in_progress', updated_at = ?
+            WHERE claim_id = ?
+            """,
+            (now, claim_id),
+        )
+        conn.execute(
+            """
+            INSERT INTO agent_steps (
+                claim_id, thread_id, step_type, name, detail, created_at
+            )
+            VALUES (?, ?, 'start', 'Claim started', ?, ?)
+            """,
+            (claim_id, thread_id, f"Started processing {claim_id}.", now),
+        )
+    claim = get_claim(claim_id)
+    if claim is None:  # pragma: no cover
+        raise ValueError(f"Claim {claim_id} missing after start")
+    return claim
+
+
+def record_decision(
+    claim_id: str,
+    body: DecisionRequest,
+    status: str,
+) -> ClaimDetail:
+    """Persist the agent's decision on a claim."""
+    now = _now_iso()
+    with connect() as conn:
+        conn.execute(
+            """
+            UPDATE claims
+            SET status = ?, decision = ?, payout = ?, reason = ?,
+                policy_section = ?, updated_at = ?
+            WHERE claim_id = ?
+            """,
+            (
+                status,
+                body.decision,
+                body.payout,
+                body.reason,
+                body.policy_section,
+                now,
+                claim_id,
+            ),
+        )
+    claim = get_claim(claim_id)
+    if claim is None:  # pragma: no cover
+        raise ValueError(f"Claim {claim_id} missing after decision")
+    return claim
+
+
+def sign_off_claim(claim_id: str, handler_id: str) -> ClaimDetail:
+    """Record handler sign-off for an over-limit approval."""
+    now = _now_iso()
+    with connect() as conn:
+        conn.execute(
+            """
+            UPDATE claims
+            SET status = 'decided', signed_off_by = ?, signed_off_at = ?, updated_at = ?
+            WHERE claim_id = ?
+            """,
+            (handler_id, now, now, claim_id),
+        )
+    claim = get_claim(claim_id)
+    if claim is None:  # pragma: no cover
+        raise ValueError(f"Claim {claim_id} missing after sign-off")
+    return claim
+
+
+def pay_claim(claim_id: str, amount: float) -> ClaimDetail:
+    """Mark an approved claim as paid and record a payment step."""
+    now = _now_iso()
+    with connect() as conn:
+        conn.execute(
+            """
+            UPDATE claims
+            SET paid = 1, paid_amount = ?, updated_at = ?
+            WHERE claim_id = ?
+            """,
+            (amount, now, claim_id),
+        )
+        conn.execute(
+            """
+            INSERT INTO agent_steps (
+                claim_id, thread_id, step_type, name, detail, created_at
+            )
+            VALUES (?, 'payment', 'payment', 'Payment recorded', ?, ?)
+            """,
+            (claim_id, f"Paid ${amount:,.2f}.", now),
+        )
+    claim = get_claim(claim_id)
+    if claim is None:  # pragma: no cover
+        raise ValueError(f"Claim {claim_id} missing after payment")
+    return claim

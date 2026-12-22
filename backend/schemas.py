@@ -180,3 +180,39 @@ class InstructionsResponse(BaseModel):
     policy_wording: str
     policy_wording_version: str
     payout_approval_limit: float
+
+
+class StartClaimRequest(BaseModel):
+    """Request body for starting work on a claim."""
+
+    thread_id: str
+
+
+class AddStepRequest(BaseModel):
+    """Request body for appending one agent activity step."""
+
+    thread_id: str
+    step_type: StepType
+    name: str
+    detail: str
+
+
+class DecisionRequest(BaseModel):
+    """Request body for recording a claim decision."""
+
+    decision: DecisionOutcome
+    payout: float
+    reason: str
+    policy_section: str
+
+
+class SignOffRequest(BaseModel):
+    """Request body for handler sign-off on an over-limit payout."""
+
+    handler_id: str
+
+
+class PayClaimRequest(BaseModel):
+    """Request body for paying an approved claim."""
+
+    amount: float
