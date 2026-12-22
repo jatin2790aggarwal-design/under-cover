@@ -1,10 +1,10 @@
 # Status
 
-A hello-world skeleton with every check in place:
+Phase 1 of the pilot plan is complete:
 
-- `backend/`: one route, `GET /api/health`
-- `agent/`: the entry point `run(claim_id, thread_id)`, with one tool that calls the health route
-- `dashboard/`: one page that shows whether the backend is up
-- `e2e/`: one test of that page
+- `backend/`: SQLite database (`backend/db.py`) seeded idempotently from `data/` (excluding `data/evals/`, `data/claims_manual.md`, and `data/security/`), shared instructions and `policy_wording.md` (`backend/instructions.py`), Pydantic schemas (`backend/schemas.py`), and read endpoints for health, claims, claim steps, policies, customers, plans, handlers, and instructions.
+- `agent/`: still the hello-world skeleton (Phase 3).
+- `dashboard/`: still the hello-world skeleton (Phases 4 and 5).
+- `e2e/`: still the health check test (Phase 6).
 
-Nothing of UnderCover is built yet. Update this file as you build.
+Run `npm run dev` to start the backend and dashboard, and `npm run check` to run all checks.
