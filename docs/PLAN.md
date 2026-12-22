@@ -195,7 +195,7 @@ agent/ (LangChain create_agent   dashboard/ (React + Vite + TS)
 
 ### Success criteria
 
-- [ ] `npm run check:ts` passes (Prettier, ESLint, tsc, vitest >= 80% coverage).
+- [x] `npm run check:ts` passes (Prettier, ESLint, tsc, vitest >= 80% coverage).
 - [ ] In the browser (checked via Playwright MCP server), clicking `CLM-1001` shows the full story, items, documents, policy (`POL-2001`), customer (`CUS-3001`) with previous claims, and empty activity panel before the agent runs.
 - [ ] Sending `start` and `steps` calls to the backend API while viewing a claim causes the steps to appear automatically in the activity panel without refreshing the page.
 - [ ] When a claim is approved for `$1,250.00`, the detail view shows `Waiting for sign-off`, displays the handler picker and `Sign off` button, and hides/blocks payment until signed off. Signing off switches it to `Decided` and enables `Pay claim`, which marks it `Paid` (`$1,250.00`).

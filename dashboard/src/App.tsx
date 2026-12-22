@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { type ClaimSummary, fetchClaims } from "./api";
+import { ClaimDetailView } from "./components/ClaimDetailView";
+import { InstructionsView } from "./components/InstructionsView";
 import { QueueView } from "./components/QueueView";
 
 type Tab = "queue" | "instructions";
@@ -125,26 +127,19 @@ export function App() {
       );
     }
     if (tab === "instructions") {
-      return (
-        <div className="panel">
-          <p className="muted">Instructions view is coming next.</p>
-        </div>
-      );
+      return <InstructionsView />;
     }
     if (selectedClaimId) {
       return (
-        <div className="panel">
-          <button
-            type="button"
-            className="btn-secondary"
-            onClick={() => {
-              setSelectedClaimId(null);
-            }}
-          >
-            Back to queue
-          </button>
-          <p className="mono">{selectedClaimId}</p>
-        </div>
+        <ClaimDetailView
+          claimId={selectedClaimId}
+          onBack={() => {
+            setSelectedClaimId(null);
+          }}
+          onClaimUpdated={() => {
+            void loadClaims();
+          }}
+        />
       );
     }
     return <QueueView claims={claims} onSelectClaim={setSelectedClaimId} />;
