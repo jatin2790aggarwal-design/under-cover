@@ -138,12 +138,12 @@ agent/ (LangChain create_agent   dashboard/ (React + Vite + TS)
 
 ### Success criteria
 
-- [ ] `uv run pytest agent -q` passes with at least 80% coverage across `agent/`.
-- [ ] `uv run ruff format --check && uv run ruff check && pyright` reports zero errors across `backend/` and `agent/`.
-- [ ] Test verifies `agent` reads instructions from `GET /api/instructions` and never opens files under `data/`.
-- [ ] Test verifies when `StubModel` approves $1,250.00 and calls `pay_claim`, the backend blocks payment (`403`), the claim ends in `waiting_for_sign_off` with `paid: false`, and steps record the blocked attempt.
-- [ ] Test verifies `uv run -m agent CLM-1001` (with stubbed `run`) invokes only `CLM-1001`, and `uv run -m agent` processes only waiting claims in queue order.
-- [ ] `uv run python -m agent --help` or invalid argument usage behaves cleanly with a short usage message.
+- [x] `uv run pytest agent -q` passes with at least 80% coverage across `agent/`.
+- [x] `uv run ruff format --check && uv run ruff check && pyright` reports zero errors across `backend/` and `agent/`.
+- [x] Test verifies `agent` reads instructions from `GET /api/instructions` and never opens files under `data/`.
+- [x] Test verifies when `StubModel` approves $1,250.00 and calls `pay_claim`, the backend blocks payment (`403`), the claim ends in `waiting_for_sign_off` with `paid: false`, and steps record the blocked attempt.
+- [x] Test verifies `uv run -m agent CLM-1001` (with stubbed `run`) invokes only `CLM-1001`, and `uv run -m agent` processes only waiting claims in queue order.
+- [x] `uv run python -m agent --help` or invalid argument usage behaves cleanly with a short usage message.
 
 ## Phase 4: Dashboard foundation, branding, and claims queue
 
