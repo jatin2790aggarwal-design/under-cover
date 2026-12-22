@@ -167,10 +167,10 @@ agent/ (LangChain create_agent   dashboard/ (React + Vite + TS)
 
 ### Success criteria
 
-- [ ] `npm run check:ts` passes (Prettier, ESLint with zero errors including `jsx-a11y`, tsc strict mode, vitest with at least 80% statement coverage).
+- [x] `npm run check:ts` passes (Prettier, ESLint with zero errors including `jsx-a11y`, tsc strict mode, vitest with at least 80% statement coverage).
 - [ ] Starting backend and dashboard with `npm run dev` and opening `http://localhost:5173` in the browser (checked via Playwright MCP server) shows the UnderCover Queue with 25 claims, status counts (`25` waiting initially), Instrument Sans / Serif / JetBrains Mono fonts loaded, and rounded borderless panels on `#F0F4F5` (light) and `#04232E` (dark).
-- [ ] Filtering by status updates the displayed rows accurately.
-- [ ] No exclamation marks appear in visible UI copy, and all money values format as US dollars (e.g., `$420.00`).
+- [x] Filtering by status updates the displayed rows accurately.
+- [x] No exclamation marks appear in visible UI copy, and all money values format as US dollars (e.g., `$420.00`).
 - [ ] Switching between light and dark mode preserves readable text contrast with no horizontal overflow.
 
 ## Phase 5: Claim detail view, live activity trace, sign-off, and instructions page
