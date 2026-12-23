@@ -80,6 +80,7 @@ export function App() {
               onClick={() => {
                 setTab("queue");
                 setSelectedClaimId(null);
+                void loadClaims();
               }}
             >
               Queue

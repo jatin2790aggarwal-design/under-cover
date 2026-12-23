@@ -168,10 +168,10 @@ agent/ (LangChain create_agent   dashboard/ (React + Vite + TS)
 ### Success criteria
 
 - [x] `npm run check:ts` passes (Prettier, ESLint with zero errors including `jsx-a11y`, tsc strict mode, vitest with at least 80% statement coverage).
-- [ ] Starting backend and dashboard with `npm run dev` and opening `http://localhost:5173` in the browser (checked via Playwright MCP server) shows the UnderCover Queue with 25 claims, status counts (`25` waiting initially), Instrument Sans / Serif / JetBrains Mono fonts loaded, and rounded borderless panels on `#F0F4F5` (light) and `#04232E` (dark).
+- [x] Starting backend and dashboard with `npm run dev` and opening `http://localhost:5173` in the browser (checked via Playwright) shows the UnderCover Queue with 25 claims, status counts (`25` waiting initially), Instrument Sans / Serif / JetBrains Mono fonts loaded, and rounded borderless panels on `#F0F4F5` (light) and `#04232E` (dark).
 - [x] Filtering by status updates the displayed rows accurately.
 - [x] No exclamation marks appear in visible UI copy, and all money values format as US dollars (e.g., `$420.00`).
-- [ ] Switching between light and dark mode preserves readable text contrast with no horizontal overflow.
+- [x] Switching between light and dark mode preserves readable text contrast with no horizontal overflow.
 
 ## Phase 5: Claim detail view, live activity trace, sign-off, and instructions page
 
@@ -196,10 +196,10 @@ agent/ (LangChain create_agent   dashboard/ (React + Vite + TS)
 ### Success criteria
 
 - [x] `npm run check:ts` passes (Prettier, ESLint, tsc, vitest >= 80% coverage).
-- [ ] In the browser (checked via Playwright MCP server), clicking `CLM-1001` shows the full story, items, documents, policy (`POL-2001`), customer (`CUS-3001`) with previous claims, and empty activity panel before the agent runs.
-- [ ] Sending `start` and `steps` calls to the backend API while viewing a claim causes the steps to appear automatically in the activity panel without refreshing the page.
-- [ ] When a claim is approved for `$1,250.00`, the detail view shows `Waiting for sign-off`, displays the handler picker and `Sign off` button, and hides/blocks payment until signed off. Signing off switches it to `Decided` and enables `Pay claim`, which marks it `Paid` (`$1,250.00`).
-- [ ] Opening the `Instructions` tab displays the agent's system prompt, policy wording version `2026.1`, approval limit `$1,000.00`, and policy wording sections, read only (no edit controls).
+- [x] In the browser (checked via Playwright), clicking `CLM-1001` shows the full story, items, documents, policy (`POL-2001`), customer (`CUS-3001`) with previous claims, and empty activity panel before the agent runs.
+- [x] Sending `start` and `steps` calls to the backend API while viewing a claim causes the steps to appear automatically in the activity panel without refreshing the page.
+- [x] When a claim is approved for `$1,250.00`, the detail view shows `Waiting for sign-off`, displays the handler picker and `Sign off` button, and hides/blocks payment until signed off. Signing off switches it to `Decided` and enables `Pay claim`, which marks it `Paid` (`$1,250.00`).
+- [x] Opening the `Instructions` tab displays the agent's system prompt, policy wording version `2026.1`, approval limit `$1,000.00`, and policy wording sections, read only (no edit controls).
 
 ## Phase 6: End-to-end tests, full verification, and status docs
 
@@ -221,8 +221,8 @@ agent/ (LangChain create_agent   dashboard/ (React + Vite + TS)
 
 ### Success criteria
 
-- [ ] `npm run check` exits with code 0 (ruff format, ruff lint, pyright, pytest >= 80%, prettier, eslint, tsc, vitest >= 80%, Playwright e2e).
-- [ ] `e2e/claims.spec.ts` passes all scenarios cleanly with zero console errors.
-- [ ] Browser spot-check with Playwright MCP server confirms Queue, Claim Detail, Sign-off/Pay state, and Instructions pages look clean in both light and dark modes.
-- [ ] `docs/STATUS.md` lists exact commands to run the app (`npm run dev`), all checks (`npm run check`), the full queue agent (`uv run -m agent`), and a single-claim run (`uv run -m agent CLM-1001`).
-- [ ] `git status` shows no stray databases, debug files, or modifications to `data/`.
+- [x] `npm run check` exits with code 0 (ruff format, ruff lint, pyright, pytest >= 80%, prettier, eslint, tsc, vitest >= 80%, Playwright e2e).
+- [x] `e2e/claims.spec.ts` passes all scenarios cleanly with zero console errors.
+- [x] Browser spot-check with Playwright confirms Queue, Claim Detail, Sign-off/Pay state, and Instructions pages look clean in both light and dark modes.
+- [x] `docs/STATUS.md` lists exact commands to run the app (`npm run dev`), all checks (`npm run check`), the full queue agent (`uv run -m agent`), and a single-claim run (`uv run -m agent CLM-1001`).
+- [x] `git status` shows no stray databases, debug files, or modifications to `data/`.
