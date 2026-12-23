@@ -4,6 +4,8 @@ import pytest
 from fastapi.testclient import TestClient
 from langchain_core.language_models.fake_chat_models import GenericFakeChatModel
 from langchain_core.messages import AIMessage
+from langchain_google_genai import ChatGoogleGenerativeAI
+from langchain_openai import ChatOpenAI
 
 from agent import __main__ as cli
 from agent import main
@@ -232,17 +234,46 @@ def test_cli_modes(monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixtur
     assert "Usage:" in capsys.readouterr().err
 
 
-def test_model_name_and_no_data_dir_access(monkeypatch: pytest.MonkeyPatch):
-    monkeypatch.setenv("OPENROUTER_API_KEY", "test-key")
+def test_model_provider_selection_and_no_data_dir_access(
+    monkeypatch: pytest.MonkeyPatch,
+):
+    monkeypatch.delenv("USE_OPEN_ROUTER", raising=False)
+    monkeypatch.delenv("GOOGLE_API_KEY", raising=False)
+    with pytest.raises(ValueError, match="GOOGLE_API_KEY"):
+        main.model()
+
+    monkeypatch.setenv("GOOGLE_API_KEY", "google-test-key")
     monkeypatch.delenv("MODEL_NAME", raising=False)
     default_llm = main.model()
-    assert default_llm.model_name == "openai/gpt-6-luna"
-    assert default_llm.reasoning_effort == "low"
+    assert isinstance(default_llm, ChatGoogleGenerativeAI)
+    assert default_llm.model == "gemini-2.5-flash"
+
+    monkeypatch.setenv("MODEL_NAME", "gemini-test-model")
+    override_google_llm = main.model()
+    assert isinstance(override_google_llm, ChatGoogleGenerativeAI)
+    assert override_google_llm.model == "gemini-test-model"
+
+    monkeypatch.setenv("USE_OPEN_ROUTER", "true")
+    monkeypatch.delenv("OPENROUTER_API_KEY", raising=False)
+    with pytest.raises(ValueError, match="OPENROUTER_API_KEY"):
+        main.model()
+
+    monkeypatch.setenv("OPENROUTER_API_KEY", "test-key")
+    monkeypatch.delenv("MODEL_NAME", raising=False)
+    default_openrouter_llm = main.model()
+    assert isinstance(default_openrouter_llm, ChatOpenAI)
+    assert default_openrouter_llm.model_name == "openai/gpt-6-luna"
+    assert default_openrouter_llm.reasoning_effort == "low"
 
     monkeypatch.setenv("MODEL_NAME", "openrouter/free")
-    override_llm = main.model()
-    assert override_llm.model_name == "openrouter/free"
-    assert override_llm.reasoning_effort is None
+    override_openrouter_llm = main.model()
+    assert isinstance(override_openrouter_llm, ChatOpenAI)
+    assert override_openrouter_llm.model_name == "openrouter/free"
+    assert override_openrouter_llm.reasoning_effort is None
+
+    monkeypatch.setenv("USE_OPEN_ROUTER", "sometimes")
+    with pytest.raises(ValueError, match="USE_OPEN_ROUTER"):
+        main.model()
 
     source = Path(main.__file__).read_text(encoding="utf-8")
     assert "data/" not in source

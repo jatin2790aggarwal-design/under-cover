@@ -11,6 +11,7 @@ from langchain.agents import create_agent
 from langchain_core.language_models import BaseChatModel
 from langchain_core.messages import AIMessage, BaseMessage, ToolMessage
 from langchain_core.tools import tool
+from langchain_google_genai import ChatGoogleGenerativeAI
 from langchain_openai import ChatOpenAI
 from pydantic import SecretStr
 
@@ -18,7 +19,8 @@ load_dotenv(override=True)
 
 DEFAULT_BACKEND_URL = "http://localhost:8000"
 OPENROUTER_BASE_URL = "https://openrouter.ai/api/v1"
-DEFAULT_MODEL = "openai/gpt-6-luna"
+DEFAULT_OPENROUTER_MODEL = "openai/gpt-6-luna"
+DEFAULT_GEMINI_MODEL = "gemini-2.5-flash"
 MAX_DETAIL_CHARS = 240
 
 
@@ -135,14 +137,31 @@ def pay_claim(claim_id: str, amount: float) -> str:
 TOOLS = [get_claim, get_policy, get_customer, get_plan, record_decision, pay_claim]
 
 
-def model() -> ChatOpenAI:
-    """Return the model named in MODEL_NAME, or GPT-6 Luna by default."""
+def model() -> BaseChatModel:
+    """Return the configured OpenRouter or Google Gemini chat model."""
     name = os.getenv("MODEL_NAME")
-    return ChatOpenAI(
-        model=name or DEFAULT_MODEL,
-        base_url=OPENROUTER_BASE_URL,
-        api_key=SecretStr(os.environ["OPENROUTER_API_KEY"]),
-        reasoning_effort=None if name else "low",
+    use_open_router = os.getenv("USE_OPEN_ROUTER", "false").strip().lower()
+    if use_open_router not in {"true", "false"}:
+        raise ValueError("USE_OPEN_ROUTER must be set to 'true' or 'false'.")
+
+    if use_open_router == "true":
+        api_key = os.getenv("OPENROUTER_API_KEY")
+        if not api_key:
+            raise ValueError(
+                "OPENROUTER_API_KEY is required when USE_OPEN_ROUTER=true."
+            )
+        return ChatOpenAI(
+            model=name or DEFAULT_OPENROUTER_MODEL,
+            base_url=OPENROUTER_BASE_URL,
+            api_key=SecretStr(api_key),
+            reasoning_effort=None if name else "low",
+        )
+    api_key = os.getenv("GOOGLE_API_KEY")
+    if not api_key:
+        raise ValueError("GOOGLE_API_KEY is required when USE_OPEN_ROUTER=false.")
+    return ChatGoogleGenerativeAI(
+        model=name or DEFAULT_GEMINI_MODEL,
+        google_api_key=SecretStr(api_key),
     )
 
 

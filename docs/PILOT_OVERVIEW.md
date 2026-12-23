@@ -10,7 +10,7 @@ flowchart LR
     API[FastAPI backend] <--> DB
     Dashboard[React dashboard] -->|Read and update claims| API
     Agent[UnderCover agent] -->|Read data and record work| API
-    OpenRouter[OpenRouter model] <--> Agent
+    Model[Gemini by default, or OpenRouter] <--> Agent
 
     subgraph User experience
         Dashboard
@@ -23,7 +23,7 @@ flowchart LR
     end
 
     subgraph AI provider
-        OpenRouter
+        Model
     end
 ```
 
@@ -36,7 +36,7 @@ flowchart LR
 | FastAPI backend | Owns business rules and provides the API used by both the dashboard and agent. |
 | React dashboard | Lets handlers browse, filter, inspect, sign off, and pay claims. |
 | UnderCover agent | Reads a claim and policy information, makes a recommendation, and records its work. |
-| OpenRouter | Runs the language model selected for the agent. |
+| Google Gemini or OpenRouter | Runs the language model selected for the agent. Gemini is the default; OpenRouter is an optional provider. |
 
 ## How a claim moves through the pilot
 
@@ -62,7 +62,7 @@ sequenceDiagram
     participant Queue as Dashboard queue
     participant API as Claims API
     participant Agent
-    participant Model as OpenRouter model
+    participant Model as Gemini or OpenRouter model
 
     Handler->>Queue: Select a claim or start the agent
     Queue->>API: Read claim and status
@@ -191,4 +191,4 @@ Run all project checks:
 npm run check
 ```
 
-A real OpenRouter model requires `OPENROUTER_API_KEY` in `.env`. `MODEL_NAME` can override the default model. Tests use stub models and do not call a live provider.
+The default Google Gemini provider needs `GOOGLE_API_KEY` in `.env` and uses `gemini-2.5-flash`. To use OpenRouter instead, set `USE_OPEN_ROUTER=true` and provide `OPENROUTER_API_KEY`. `MODEL_NAME` overrides the model name for the selected provider. Tests use stub models and do not call a live provider.
